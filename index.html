@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete Docker Course - Interactive Index</title>
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #0f172a;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --brand: #60a5fa;
+  --accent: #22d3ee;
+  --border: #1f2a44;
+}
+:root.light {
+  --bg: #ffffff;
+  --panel: #fff5f5; /* soft red tint */
+  --text: #7f1d1d; /* dark red */
+  --muted: #b91c1c; /* muted red */
+  --brand: #dc2626; /* red */
+  --accent: #ef4444; /* lighter red */
+  --border: #fecaca; /* red-200 */
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: radial-gradient(1200px 800px at 20% -10%, rgba(244,63,94,0.10), transparent 40%),
+              radial-gradient(1000px 700px at 120% 10%, rgba(239,68,68,0.08), transparent 40%),
+              var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.container { max-width: 1080px; margin: 0 auto; padding: 24px; }
+.header {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: saturate(140%) blur(6px);
+  background: color-mix(in oklab, var(--bg), transparent 30%);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner { display: flex; align-items: center; gap: 16px; padding: 12px 24px; }
+.brand { font-weight: 700; letter-spacing: 0.4px; }
+.badge { display: inline-block; font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+
+.controls { display: flex; gap: 12px; margin-left: auto; align-items: center; }
+button, .chip {
+  appearance: none; border: 1px solid var(--border); color: var(--text); background: linear-gradient(180deg, color-mix(in oklab, var(--panel), black 4%), var(--panel));
+  padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; letter-spacing: 0.2px;
+}
+button:hover { border-color: color-mix(in oklab, var(--brand), var(--border) 60%); }
+#themeToggle { display: inline-flex; gap: 8px; align-items: center; }
+
+.search { flex: 1 1 360px; position: relative; }
+.search input {
+  width: 100%; padding: 10px 36px 10px 36px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text);
+}
+.search .icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; }
+.search .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--muted); cursor: pointer; display: none; }
+
+.hero { padding: 24px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: center; }
+.hero h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+.hero p { margin: 8px 0 0; color: var(--muted); }
+.hero-card { border: 1px solid var(--border); border-radius: 16px; padding: 16px; background: linear-gradient(180deg, color-mix(in oklab, var(--panel), black 2%), var(--panel)); }
+.stat { display: inline-block; margin-right: 12px; color: var(--muted); font-size: 12px; }
+
+.nav-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { font-size: 12px; padding: 6px 10px; text-decoration: none; color: var(--text); }
+.chip:hover { border-color: var(--brand); }
+
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card { grid-column: span 12; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--panel), black 2%), var(--panel)); }
+.card-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.card-title { margin: 0; font-size: 16px; }
+.card-actions { display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 12px 16px; }
+
+ul.topic-list { margin: 8px 0 0; padding-left: 20px; }
+ul.topic-list li { margin: 2px 0; }
+small.muted { color: var(--muted); }
+
+@media (min-width: 720px) {
+  .card.span-6 { grid-column: span 6; }
+  .card.span-4 { grid-column: span 4; }
+}
+
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.back-to-top {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40; display: none;
+}
+.section-collapsed .card-body { display: none; }
+.section-collapsed .toggle { rotate: -90deg; }
+.toggle { transition: transform 0.15s ease; }
+
+footer { margin: 32px 0; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner container">
+    <div class="brand">Docker Course</div>
+    <div class="controls">
+      <div class="search">
+        <span class="icon">🔎</span>
+        <input id="searchInput" placeholder="Search topics… (e.g. volumes, compose, ECS)" aria-label="Search topics">
+        <span id="clearSearch" class="clear" title="Clear">✕</span>
+      </div>
+      <button id="expandAll" title="Expand all">Expand all</button>
+      <button id="collapseAll" title="Collapse all">Collapse all</button>
+      <button id="themeToggle" title="Toggle theme">🌙 <span class="label">Dark</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <h1>Master Docker faster with a clear, interactive roadmap</h1>
+      <p>Browse modules, filter topics instantly, and jump to what you need.</p>
+      <div class="nav-chips">
+        <a class="chip" href="#welcome">Welcome</a>
+        <a class="chip" href="#images-containers">Images & Containers</a>
+        <a class="chip" href="#data-volumes">Data & Volumes</a>
+        <a class="chip" href="#networking">Networking</a>
+        <a class="chip" href="#multi-container">Multi-Container</a>
+        <a class="chip" href="#compose">Compose</a>
+        <a class="chip" href="#utility">Utility</a>
+        <a class="chip" href="#laravel-stack">Laravel Stack</a>
+        <a class="chip" href="#deployment">Deployment</a>
+        <a class="chip" href="#multi-stage">Multi-Stage</a>
+        <a class="chip" href="#cheatsheets">Cheat Sheets</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="stat">Modules: <strong>10</strong></div>
+      <div class="stat">Coverage: <strong>Beginner → Production</strong></div>
+      <div class="stat">Cloud: <strong>AWS/ECS</strong></div>
+    </div>
+  </section>
+
+  <div class="grid" id="modules">
+
+    <article id="welcome" class="card span-6" data-title="welcome course setup ide tools playground getting started">
+      <div class="card-header">
+        <h2 class="card-title">Welcome to the Course</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>What Is Docker?</li>
+          <li>Why Docker &amp; Containers?</li>
+          <li>Join Our Learning Community</li>
+          <li>Virtual Machines vs Docker Containers</li>
+          <li>Docker Setup - Overview</li>
+          <li>Docker Setup - macOS</li>
+          <li>Docker Setup - Windows</li>
+          <li>Docker Setup - Docker Toolbox for Older Systems</li>
+          <li>Docker Playground</li>
+          <li>An Overview of the Docker Tools</li>
+          <li>Installing &amp; Configuring an IDE</li>
+          <li>Getting Our Hands Dirty!</li>
+          <li>Course Outline</li>
+          <li>How To Get The Most Out Of This Course</li>
+          <li>Course Resources</li>
+          <li>Course Setup</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="images-containers" class="card span-6" data-title="images containers layers dockerfile build run tag push pull dockerhub">
+      <div class="card-header">
+        <h2 class="card-title">Images &amp; Containers</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>Images &amp; Containers: What and Why?</li>
+          <li>Using &amp; Running External (Pre-Built) Images</li>
+          <li>Our Goal: A NodeJS App</li>
+          <li>Building our own Image with a Dockerfile</li>
+          <li>Running a Container based on our own Image</li>
+          <li>EXPOSE &amp; A Little Utility Functionality</li>
+          <li>Images are Read-Only!</li>
+          <li>Understanding Image Layers</li>
+          <li>A First Summary</li>
+          <li>Managing Images &amp; Containers</li>
+          <li>Stopping &amp; Restarting Containers</li>
+          <li>Understanding Attached &amp; Detached Containers</li>
+          <li>Attaching to an already-running Container</li>
+          <li>Entering Interactive Mode</li>
+          <li>Deleting Images &amp; Containers</li>
+          <li>Removing Stopped Containers Automatically</li>
+          <li>A Look Behind the Scenes: Inspecting Images</li>
+          <li>Copying Files Into &amp; From A Container</li>
+          <li>Naming &amp; Tagging Containers and Images</li>
+          <li>Time to Practice: Images &amp; Containers</li>
+          <li>Sharing Images - Overview</li>
+          <li>Pushing Images to DockerHub</li>
+          <li>Pulling &amp; Using Shared Images</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="data-volumes" class="card span-6" data-title="data volumes bind mounts env dockerignore nodemon arguments security">
+      <div class="card-header">
+        <h2 class="card-title">Data, Volumes &amp; Configuration</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>Understanding Data Categories / Different Kinds of Data</li>
+          <li>Analyzing a Real App</li>
+          <li>Building &amp; Understanding the Demo App</li>
+          <li>Understanding the Problem</li>
+          <li>Introducing Volumes</li>
+          <li>A First, Unsuccessful Try</li>
+          <li>Named Volumes To The Rescue!</li>
+          <li>Removing Anonymous Volumes</li>
+          <li>Getting Started With Bind Mounts (Code Sharing)</li>
+          <li>Bind Mounts - Shortcuts</li>
+          <li>Combining &amp; Merging Different Volumes</li>
+          <li>A NodeJS-specific Adjustment: Using Nodemon in a Container</li>
+          <li>Volumes &amp; Bind Mounts: Summary</li>
+          <li>A Look at Read-Only Volumes</li>
+          <li>Managing Docker Volumes</li>
+          <li>Using “COPY” vs Bind Mounts</li>
+          <li>Don’t COPY Everything: Using “dockerignore” Files</li>
+          <li>Adding more to the .dockerignore File</li>
+          <li>Working with Environment Variables &amp; “.env” Files</li>
+          <li>Environment Variables &amp; Security</li>
+          <li>Using Build Arguments (ARG)</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="networking" class="card span-6" data-title="networking container communication www host c2c dns drivers">
+      <div class="card-header">
+        <h2 class="card-title">Networking &amp; Container Communication</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>Case 1: Container to WWW Communication</li>
+          <li>Case 2: Container to Local Host Machine Communication</li>
+          <li>Case 3: Container to Container Communication</li>
+          <li>Analyzing the Demo App</li>
+          <li>Creating a Container &amp; Communicating to the Web (WWW)</li>
+          <li>Making Container to Host Communication Work</li>
+          <li>Container to Container Communication: A Basic Solution</li>
+          <li>Introducing Docker Networks: Elegant Container to Container Communication</li>
+          <li>How Docker Resolves IP Addresses</li>
+          <li>Docker Container Communication &amp; Networks</li>
+          <li>Docker Network Drivers</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="multi-container" class="card span-6" data-title="multi container react node mongodb network volumes bind mounts live reload">
+      <div class="card-header">
+        <h2 class="card-title">Building a Multi-Container App</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>Our Target App &amp; Setup</li>
+          <li>Dockerizing the MongoDB Service</li>
+          <li>Dockerizing the Node App</li>
+          <li>Moving the React SPA into a Container</li>
+          <li>Adding Docker Networks for Efficient Cross-Container Communication</li>
+          <li>Fixing MongoDB Authentication Errors (relevant for next lecture)</li>
+          <li>Adding Data Persistence to MongoDB with Volumes</li>
+          <li>Volumes, Bind Mounts &amp; Polishing for the NodeJS Container</li>
+          <li>Live Source Code Updates for the React Container (with Bind Mounts)</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="compose" class="card span-6" data-title="docker compose yaml services build names up down multi service">
+      <div class="card-header">
+        <h2 class="card-title">Docker Compose</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>Docker-Compose: What &amp; Why?</li>
+          <li>Creating a Compose File</li>
+          <li>Diving into the Compose File Configuration</li>
+          <li>Installing Docker Compose on Linux</li>
+          <li>Docker Compose Up &amp; Down</li>
+          <li>Working with Multiple Containers</li>
+          <li>Adding Another Container</li>
+          <li>Building Images &amp; Understanding Container Names</li>
+          <li>Docker Compose</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="utility" class="card span-6" data-title="utility containers entrypoint exec run scripts permissions linux">
+      <div class="card-header">
+        <h2 class="card-title">Utility Containers</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction &amp; What are “Utility Containers”?</li>
+          <li>Utility Containers: Why would you use them?</li>
+          <li>Different Ways of Running Commands in Containers</li>
+          <li>Building a First Utility Container</li>
+          <li>Utilizing ENTRYPOINT</li>
+          <li>Using Docker Compose</li>
+          <li>Utility Containers, Permissions &amp; Linux</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="laravel-stack" class="card span-6" data-title="nginx php mysql laravel composer stack bind copy dockerfiles">
+      <div class="card-header">
+        <h2 class="card-title">NGINX, PHP, MySQL &amp; Laravel Stack</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>The Target Setup</li>
+          <li>Adding a Nginx (Web Server) Container</li>
+          <li>Adding a PHP Container</li>
+          <li>Adding a MySQL Container</li>
+          <li>Adding a Composer Utility Container</li>
+          <li>Creating a Laravel App via the Composer Utility Container</li>
+          <li>Fixing Errors With The Next Lecture</li>
+          <li>Launching Only Some Docker Compose Services</li>
+          <li>Adding More Utility Containers</li>
+          <li>Docker Compose with and without Dockerfiles</li>
+          <li>Bind Mounts and COPY: When To Use What</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="deployment" class="card span-6" data-title="deployment production aws ec2 ecs efs load balancer atlas">
+      <div class="card-header">
+        <h2 class="card-title">Deployment &amp; Production</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+          <a href="#top">Top</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>From Development To Production</li>
+          <li>Deployment Process &amp; Providers</li>
+          <li>Getting Started With An Example</li>
+          <li>Bind Mounts In Production</li>
+          <li>Introducing AWS &amp; EC2</li>
+          <li>Connecting to an EC2 Instance</li>
+          <li>Installing Docker on a Virtual Machine</li>
+          <li>Installing Docker on Linux in General</li>
+          <li>Pushing our local Image to the Cloud</li>
+          <li>Running &amp; Publishing the App (on EC2)</li>
+          <li>Managing &amp; Updating the Container / Image</li>
+          <li>Disadvantages of our Current Approach</li>
+          <li>From Manual Deployment to Managed Services</li>
+          <li>Deploying with AWS ECS: A Managed Docker Container Service</li>
+          <li>More on AWS</li>
+          <li>Updating Managed Containers</li>
+          <li>Preparing a Multi-Container App</li>
+          <li>Configuring the NodeJS Backend Container</li>
+          <li>Deploying a Second Container &amp; A Load Balancer</li>
+          <li>Using a Load Balancer for a Stable Domain</li>
+          <li>Using EFS Volumes with ECS</li>
+          <li>Our Current Architecture</li>
+          <li>Databases &amp; Containers: An Important Consideration</li>
+          <li>Moving to MongoDB Atlas</li>
+          <li>Using MongoDB Atlas in Production</li>
+          <li>Our Updated &amp; Target Architecture</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="multi-stage" class="card span-6" data-title="multi stage builds build only frontend standalone targets env">
+      <div class="card-header">
+        <h2 class="card-title">Multi-Stage Builds &amp; Standalone Frontend</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+          <a href="#top">Top</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Understanding a Common Problem</li>
+          <li>Creating a “build-only” Container</li>
+          <li>Introducing Multi-Stage Builds</li>
+          <li>Building a Multi-Stage Image</li>
+          <li>Deploying a Standalone Frontend App</li>
+          <li>Development vs Production: Differences</li>
+          <li>Understanding Multi-Stage Build Targets</li>
+          <li>Beyond AWS</li>
+          <li>Module Summary</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="cheatsheets" class="card span-6" data-title="reference cheat sheet images containers commands compose networking deployment">
+      <div class="card-header">
+        <h2 class="card-title">Reference &amp; Cheat Sheets</h2>
+        <div class="card-actions">
+          <button class="toggle" aria-expanded="true">▾</button>
+          <a href="#top">Top</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="topic-list">
+          <li>Module Introduction</li>
+          <li>Images &amp; Containers</li>
+          <li>Key Commands</li>
+          <li>Data, Volumes &amp; Networking</li>
+          <li>Docker Compose</li>
+          <li>Local vs Remote</li>
+          <li>Deployment</li>
+          <li><small class="muted">Module Resources</small></li>
+        </ul>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<button class="back-to-top" id="backToTop">↑ Top</button>
+
+<footer>
+  © Docker Course Interactive Index
+</footer>
+
+<script>
+(function() {
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const label = themeToggle.querySelector('.label');
+  const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+  function setTheme(light) {
+    if (light) { root.classList.add('light'); label.textContent = 'Light'; themeToggle.firstChild.textContent = '☀️ '; }
+    else { root.classList.remove('light'); label.textContent = 'Dark'; themeToggle.firstChild.textContent = '🌙 '; }
+    localStorage.setItem('theme-light', light ? '1' : '0');
+  }
+  setTheme(localStorage.getItem('theme-light') === '1' || (!localStorage.getItem('theme-light') && prefersLight));
+  themeToggle.addEventListener('click', () => setTheme(!root.classList.contains('light')));
+
+  // Accordion behavior
+  const toggles = Array.from(document.querySelectorAll('.toggle'));
+  function setSection(el, expanded) {
+    const article = el.closest('article');
+    el.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    article.classList.toggle('section-collapsed', !expanded);
+  }
+  toggles.forEach(t => t.addEventListener('click', () => setSection(t, t.getAttribute('aria-expanded') !== 'true')));
+  document.getElementById('expandAll').addEventListener('click', () => toggles.forEach(t => setSection(t, true)));
+  document.getElementById('collapseAll').addEventListener('click', () => toggles.forEach(t => setSection(t, false)));
+
+  // Search filter
+  const input = document.getElementById('searchInput');
+  const clear = document.getElementById('clearSearch');
+  const modules = Array.from(document.querySelectorAll('#modules article'));
+  function normalize(s){ return s.toLowerCase(); }
+  function matches(article, q) {
+    if (!q) return true;
+    const hay = (article.dataset.title + ' ' + article.innerText).toLowerCase();
+    return hay.includes(q);
+  }
+  function applyFilter() {
+    const q = normalize(input.value.trim());
+    let any = false;
+    modules.forEach(a => {
+      const show = matches(a, q);
+      a.style.display = show ? '' : 'none';
+      if (show) any = true;
+    });
+    clear.style.display = q ? 'block' : 'none';
+    document.getElementById('collapseAll').click();
+  }
+  input.addEventListener('input', applyFilter);
+  clear.addEventListener('click', () => { input.value=''; applyFilter(); input.focus(); });
+
+  // Smooth scroll and back-to-top
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+  const backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    backToTop.style.display = window.scrollY > 600 ? 'block' : 'none';
+  });
+  backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+})();
+</script>
+</body>
+</html>
